@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Advanced AI Chatbot</title>
+
+    <!-- MARKDOWN SUPPORT -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+
+        body {
+
+            margin: 0;
+            padding: 0;
+            background: #0f172a;
+            font-family: Arial, sans-serif;
+        }
+
+        .chat-container {
+
+            width: 60%;
+            height: 90vh;
+            margin: 20px auto;
+            background: #1e293b;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0px 0px 15px rgba(0,0,0,0.5);
+        }
+
+        .header {
+
+            background: #111827;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .chat-box {
+
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* CUSTOM SCROLLBAR */
+
+        .chat-box::-webkit-scrollbar {
+
+            width: 8px;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb {
+
+            background: #475569;
+            border-radius: 10px;
+        }
+
+        .message {
+
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 12px;
+            width: fit-content;
+            max-width: 75%;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .user {
+
+            background: #2563eb;
+            color: white;
+            margin-left: auto;
+        }
+
+        .bot {
+
+            background: #334155;
+            color: white;
+        }
+
+        .input-area {
+
+            display: flex;
+            padding: 15px;
+            background: #111827;
+            gap: 10px;
+        }
+
+        #message {
+
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        button {
+
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #3b82f6;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+
+            background: #2563eb;
+        }
+
+        /* MARKDOWN STYLING */
+
+        .bot h1,
+        .bot h2,
+        .bot h3 {
+
+            color: #60a5fa;
+        }
+
+        .bot code {
+
+            background: #0f172a;
+            padding: 3px 6px;
+            border-radius: 5px;
+            color: #38bdf8;
+        }
+
+        .bot pre {
+
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        .bot ul {
+
+            padding-left: 20px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+        Chatterbot
+    </div>
+
+    <!-- CHAT AREA -->
+
+    <div class="chat-box" id="chat-box">
+
+        <div class="message bot">
+            Hello 👋 Ask me anything!
+        </div>
+
+    </div>
+
+    <!-- INPUT AREA -->
+
+    <div class="input-area">
+
+        <input
+            type="text"
+            id="message"
+            placeholder="Type your message..."
+        >
+
+        <button onclick="sendMessage()">
+            Send
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+async function sendMessage() {
+
+    let input =
+        document.getElementById("message");
+
+    let message =
+        input.value;
+
+    // EMPTY MESSAGE CHECK
+
+    if(message.trim() === "") {
+
+        return;
+    }
+
+    let chatBox =
+        document.getElementById("chat-box");
+
+    // USER MESSAGE
+
+    let userDiv =
+        document.createElement("div");
+
+    userDiv.className =
+        "message user";
+
+    userDiv.innerHTML =
+        message;
+
+    chatBox.appendChild(userDiv);
+
+    // CLEAR INPUT
+
+    input.value = "";
+
+    // BOT LOADING MESSAGE
+
+    let botDiv =
+        document.createElement("div");
+
+    botDiv.className =
+        "message bot";
+
+    botDiv.innerHTML =
+        "Typing...";
+
+    chatBox.appendChild(botDiv);
+
+    // AUTO SCROLL
+
+    chatBox.scrollTop =
+        chatBox.scrollHeight;
+
+    // SEND REQUEST TO BACKEND
+
+    let response =
+        await fetch("/chat", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            message: message
+        })
+    });
+
+    // GET JSON RESPONSE
+
+    let data =
+        await response.json();
+
+    // MARKDOWN RESPONSE FORMAT
+
+    botDiv.innerHTML =
+        marked.parse(data.reply);
+
+    // AUTO SCROLL
+
+    chatBox.scrollTop =
+        chatBox.scrollHeight;
+}
+
+// ENTER KEY SUPPORT
+
+document
+.getElementById("message")
+.addEventListener("keypress",
+
+function(event) {
+
+    if(event.key === "Enter") {
+
+        sendMessage();
+    }
+});
+
+</script>
+
+</body>
+</html>
